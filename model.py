@@ -80,10 +80,11 @@ def compute_pm_probs(pm_yes: float, pm_no: float) -> dict:
 
 def verdict(edge_pv: float, edge_prob: float, side: str) -> str:
     """Determine trading verdict based on edge."""
+    other_side = "NO" if side == "YES" else "YES"
     if edge_pv >= 0.02 and edge_prob >= 0.03:
-        return f"BUY {side} (cheap)"
+        return f"BUY {side}"
     if edge_pv <= -0.02 and edge_prob <= -0.03:
-        return f"AVOID {side} (expensive)"
+        return f"BUY {other_side}"
     return "Neutral"
 
 
@@ -307,8 +308,7 @@ def main() -> None:
     today = date.today().strftime("%Y-%m-%d")
     
     print("\n" + "=" * 50)
-    print("  Polymarket Pricer - Close Above at Expiry")
-    print("  Black-Scholes Digital Option")
+    print("Polymarket Pricer - Close Above at Expiry")
     print("=" * 50 + "\n")
     
     # Inputs (only valuation date, r, q have defaults)

@@ -219,6 +219,39 @@ def format_table(headers: List[str], rows: List[List[str]]) -> str:
 
 
 # -----------------------------
+# Fetch Ladder (importable)
+# -----------------------------
+
+def fetch_ladder(url: str) -> List[LadderRow]:
+    """
+    Fetch all strikes and prices from a Polymarket event URL.
+    Returns list of LadderRow sorted by strike.
+    """
+    event_slug = extract_event_slug_from_url(url)
+    
+    with requests.Session() as session:
+        event = get_json(session, f"{GAMMA_BASE}/events/slug/{event_slug}")
+        markets = event.get("markets")
+        if not isinstance(markets, list) or not markets:
+            raise ValueError("No markets found in event")
+        
+        rows: List[LadderRow] = []
+        for m in markets:
+            try:
+                yes_id, no_id = extract_yes_no_token_ids(m)
+                yes_bbo = fetch_token_bbo(session, yes_id)
+                no_bbo = fetch_token_bbo(session, no_id)
+                strike = extract_strike(m)
+                if strike is not None:
+                    rows.append(LadderRow(strike=strike, yes=yes_bbo, no=no_bbo))
+            except:
+                continue
+        
+        rows.sort(key=lambda r: r.strike if r.strike else 1e30)
+        return rows
+
+
+# -----------------------------
 # Main
 # -----------------------------
 
